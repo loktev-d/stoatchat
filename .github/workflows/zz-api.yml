@@ -1,0 +1,46 @@
+# zz: build only the API (revolt-delta) image of our fork, for our server
+name: zz API image
+
+on:
+  push:
+    branches: ["zz-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: zz-api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build requirements
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libdav1d-dev
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: delta
+
+      - name: Build revolt-delta
+        run: cargo build --locked --release -p revolt-delta
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image
+        run: |
+          mkdir -p zz-image
+          cp target/release/revolt-delta zz-api.Dockerfile zz-image/
+          tag=ghcr.io/${{ github.repository_owner }}/stoatchat-api:${GITHUB_SHA::7}
+          docker build -f zz-image/zz-api.Dockerfile -t "$tag" zz-image
+          docker push "$tag"
+          echo "Pushed $tag" >> "$GITHUB_STEP_SUMMARY"

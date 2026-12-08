@@ -142,6 +142,31 @@ impl VoiceClient {
             .to_internal_error()
     }
 
+    /// zz: set (or, with an empty value, remove) one attribute of a call
+    /// participant; attributes reach every client in the room
+    pub async fn set_attribute(
+        &self,
+        node: &str,
+        user_id: &str,
+        channel_id: &str,
+        key: &str,
+        value: &str,
+    ) -> Result<ParticipantInfo> {
+        let room = self.get_node(node)?;
+
+        room.client
+            .update_participant(
+                channel_id,
+                user_id,
+                UpdateParticipantOptions {
+                    attributes: HashMap::from([(key.to_string(), value.to_string())]),
+                    ..Default::default()
+                },
+            )
+            .await
+            .to_internal_error()
+    }
+
     pub async fn remove_user(&self, node: &str, user_id: &str, channel_id: &str) -> Result<()> {
         let room = self.get_node(node)?;
 
