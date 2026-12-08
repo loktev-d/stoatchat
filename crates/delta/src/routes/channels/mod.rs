@@ -24,6 +24,7 @@ mod message_unpin;
 mod message_unreact;
 mod permissions_set;
 mod permissions_set_default;
+mod voice_deafened;
 mod voice_join;
 mod voice_stop_ring;
 mod voice_watching;
@@ -51,6 +52,7 @@ pub fn routes() -> (Vec<Route>, OpenApi) {
         group_add_member::add_member,
         group_remove_member::remove_member,
         voice_join::call,
+        voice_deafened::deafened,
         voice_stop_ring::stop_ring,
         voice_watching::watching,
         permissions_set::set_role_permissions,
