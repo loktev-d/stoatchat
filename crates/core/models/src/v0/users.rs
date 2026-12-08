@@ -152,6 +152,54 @@ auto_derived!(
         /// Current presence option
         #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
         pub presence: Option<Presence>,
+        /// What the user is playing right now (zz)
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub activity: Option<UserActivity>,
+    }
+
+    /// Game activity reported by the desktop client (zz)
+    ///
+    /// Images are Discord asset references, the client resolves them
+    #[cfg_attr(feature = "validator", derive(Validate))]
+    pub struct UserActivity {
+        /// Game name
+        #[validate(length(min = 1, max = 128))]
+        pub name: String,
+        /// First Rich Presence line, e.g. a map or a mode
+        #[validate(length(min = 1, max = 128))]
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub details: Option<String>,
+        /// Second Rich Presence line, e.g. a party state
+        #[validate(length(min = 1, max = 128))]
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub state: Option<String>,
+        /// When the user started playing
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub started_at: Option<Timestamp>,
+        /// Discord application id of the game
+        #[validate(length(min = 1, max = 32))]
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub application_id: Option<String>,
+        /// Discord icon hash of the game
+        #[validate(length(min = 1, max = 64))]
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub icon: Option<String>,
+        /// Large Rich Presence image
+        #[validate(length(min = 1, max = 256))]
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub large_image: Option<String>,
+        /// Tooltip of the large image
+        #[validate(length(min = 1, max = 128))]
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub large_text: Option<String>,
+        /// Small Rich Presence image
+        #[validate(length(min = 1, max = 256))]
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub small_image: Option<String>,
+        /// Tooltip of the small image
+        #[validate(length(min = 1, max = 128))]
+        #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+        pub small_text: Option<String>,
     }
 
     /// User's profile

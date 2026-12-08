@@ -16,6 +16,7 @@ mod open_dm;
 mod remove_friend;
 mod send_friend_request;
 mod unblock_user;
+mod zz_activity;
 
 pub fn routes() -> (Vec<Route>, OpenApi) {
     openapi_get_routes_spec![
@@ -26,6 +27,7 @@ pub fn routes() -> (Vec<Route>, OpenApi) {
         edit_user::edit,
         change_username::change_username,
         get_default_avatar::default_avatar,
+        zz_activity::activity,
         fetch_profile::profile,
         // Direct Messaging
         fetch_dms::direct_messages,

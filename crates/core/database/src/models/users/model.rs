@@ -127,6 +127,9 @@ auto_derived!(
         /// Current presence option
         #[serde(skip_serializing_if = "Option::is_none")]
         pub presence: Option<Presence>,
+        /// What the user is playing right now (zz)
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub activity: Option<v0::UserActivity>,
     }
 
     /// User's profile
@@ -697,6 +700,31 @@ impl User {
         .await;
 
         Ok(())
+    }
+
+    /// Set or clear the game activity (zz)
+    ///
+    /// Does nothing if the activity did not change, so clients may resend it
+    pub async fn zz_set_activity(
+        &mut self,
+        db: &Database,
+        activity: Option<v0::UserActivity>,
+    ) -> Result<()> {
+        let mut status = self.status.clone().unwrap_or_default();
+        if status.activity == activity {
+            return Ok(());
+        }
+
+        status.activity = activity;
+        self.update(
+            db,
+            PartialUser {
+                status: Some(status),
+                ..Default::default()
+            },
+            vec![],
+        )
+        .await
     }
 
     /// Remove a field from User object

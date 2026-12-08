@@ -1,4 +1,4 @@
-# zz: build only the API (revolt-delta) image of our fork, for our server
+# zz: build the API (revolt-delta) and events (revolt-bonfire) images of our fork, for our server
 name: zz API image
 
 on:
@@ -27,8 +27,8 @@ jobs:
         with:
           shared-key: delta
 
-      - name: Build revolt-delta
-        run: cargo build --locked --release -p revolt-delta
+      - name: Build revolt-delta and revolt-bonfire
+        run: cargo build --locked --release -p revolt-delta -p revolt-bonfire
 
       - uses: docker/login-action@v3
         with:
@@ -36,11 +36,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Image
+      - name: Images
         run: |
-          mkdir -p zz-image
-          cp target/release/revolt-delta zz-api.Dockerfile zz-image/
-          tag=ghcr.io/${{ github.repository_owner }}/stoatchat-api:${GITHUB_SHA::7}
-          docker build -f zz-image/zz-api.Dockerfile -t "$tag" zz-image
-          docker push "$tag"
-          echo "Pushed $tag" >> "$GITHUB_STEP_SUMMARY"
+          build() { # <binary> <dockerfile> <image>
+            rm -rf zz-image && mkdir zz-image
+            cp "target/release/$1" "$2" zz-image/
+            tag=ghcr.io/${{ github.repository_owner }}/$3:${GITHUB_SHA::7}
+            docker build -f "zz-image/$2" -t "$tag" zz-image
+            docker push "$tag"
+            echo "Pushed $tag" >> "$GITHUB_STEP_SUMMARY"
+          }
+          build revolt-delta zz-api.Dockerfile stoatchat-api
+          build revolt-bonfire zz-events.Dockerfile stoatchat-events

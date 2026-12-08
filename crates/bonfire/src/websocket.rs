@@ -200,6 +200,17 @@ pub async fn client(db: &'static Database, stream: TcpStream, addr: SocketAddr) 
     // If this was the last session, notify other users that we just went offline.
     if last_session {
         state.broadcast_presence_change(false).await;
+
+        // zz: nobody reports the game anymore, so it must not stay forever
+        if let Ok(mut user) = db.fetch_user(&user_id).await {
+            if user
+                .status
+                .as_ref()
+                .is_some_and(|status| status.activity.is_some())
+            {
+                report_internal_error!(user.zz_set_activity(db, None).await).ok();
+            }
+        }
     }
 }
 

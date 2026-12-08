@@ -1404,6 +1404,8 @@ impl From<Presence> for crate::Presence {
 
 impl crate::UserStatus {
     fn into(self, discard_invisible: bool) -> Option<UserStatus> {
+        // An invisible user must not give away that they are playing
+        let invisible = self.presence == Some(crate::Presence::Invisible);
         let status = UserStatus {
             text: self.text,
             presence: self.presence.and_then(|presence| {
@@ -1413,9 +1415,10 @@ impl crate::UserStatus {
                     Some(presence.into())
                 }
             }),
+            activity: if invisible { None } else { self.activity },
         };
 
-        if status.text.is_none() && status.presence.is_none() {
+        if status.text.is_none() && status.presence.is_none() && status.activity.is_none() {
             None
         } else {
             Some(status)
@@ -1428,6 +1431,7 @@ impl From<UserStatus> for crate::UserStatus {
         crate::UserStatus {
             text: value.text,
             presence: value.presence.map(|presence| presence.into()),
+            activity: value.activity,
         }
     }
 }
