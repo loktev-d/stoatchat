@@ -1311,7 +1311,9 @@ impl From<crate::PartialUser> for PartialUser {
                     .collect()
             }),
             badges: value.badges.map(|badges| badges as u32),
-            status: value.status.and_then(|status| status.into(false)),
+            // zz: an emptied status (activity cleared, no text) must still be
+            // sent, or clients keep showing the old one
+            status: value.status.map(|status| status.into_partial()),
             flags: value.flags.map(|flags| flags as u32),
             privileged: value.privileged,
             bot: value.bot.map(|bot| bot.into()),
@@ -1403,6 +1405,16 @@ impl From<Presence> for crate::Presence {
 }
 
 impl crate::UserStatus {
+    /// For UserUpdate events: whatever is set, even nothing
+    fn into_partial(self) -> UserStatus {
+        let invisible = self.presence == Some(crate::Presence::Invisible);
+        UserStatus {
+            text: self.text,
+            presence: self.presence.map(|presence| presence.into()),
+            activity: if invisible { None } else { self.activity },
+        }
+    }
+
     fn into(self, discard_invisible: bool) -> Option<UserStatus> {
         // An invisible user must not give away that they are playing
         let invisible = self.presence == Some(crate::Presence::Invisible);
