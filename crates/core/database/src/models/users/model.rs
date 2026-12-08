@@ -716,15 +716,35 @@ impl User {
         }
 
         status.activity = activity;
-        self.update(
-            db,
-            PartialUser {
-                status: Some(status),
-                ..Default::default()
-            },
-            vec![],
-        )
-        .await
+        let invisible = status.presence == Some(Presence::Invisible);
+        let partial = PartialUser {
+            status: Some(status),
+            ..Default::default()
+        };
+
+        self.apply_options(partial.clone());
+        db.update_user(&self.id, &partial, vec![]).await?;
+
+        let event = EventV1::UserUpdate {
+            id: self.id.clone(),
+            data: partial.into(),
+            clear: vec![],
+            event_id: Some(Ulid::new().to_string()),
+        };
+
+        // The user topic only reaches friends and DM partners; people who
+        // share a server must see the game too (same event id, so a session
+        // subscribed to several of these topics gets it once)
+        if !invisible {
+            if let Ok(memberships) = db.fetch_all_memberships(&self.id).await {
+                for member in memberships {
+                    event.clone().p(member.id.server).await;
+                }
+            }
+        }
+
+        event.p(self.id.clone()).await;
+        Ok(())
     }
 
     /// Remove a field from User object
